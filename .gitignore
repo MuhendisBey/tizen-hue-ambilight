@@ -1,0 +1,45 @@
+# Double-layered exclusions (mirrors .dockerignore)
+.env
+.env.*
+!.env.example
+*.local.yaml
+*.local.yml
+settings.yaml
+secrets.env*
+data/
+outputs/
+logs/
+dist/
+build/
+*.db
+*.db-*
+*.sqlite*
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# .NET / Tizen
+bin/
+obj/
+*.tpk
+*.wgt
+*.p12
+*.crt
+*.csr
+profiles.xml
+tv-service/res/service-bootstrap.local.json
+
+# Node / Vite
+node_modules/
+tv-ui/dist/
+.vite/
+
+# Agent / OS scratch
+.agent_workspace/
+.DS_Store
+Thumbs.db
