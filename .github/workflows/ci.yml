@@ -1,0 +1,76 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene-audit:
+    name: Tracked Secret & RFC1918 IP Audit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan tracked files
+        run: |
+          python3 - <<'EOF'
+          import re, subprocess
+          from pathlib import Path
+
+          patterns = [
+              ("google_key", re.compile("AIza" + "Sy")),
+              ("gh_token", re.compile("ghp" + "_")),
+              ("jwt_header", re.compile("eyJ" + "hbGciOi")),
+              ("sk_prefix", re.compile(r"\bsk" + r"-[A-Za-z0-9]{6,}")),
+              ("LAN_192_168", re.compile(r"192\.168\.\d+\.\d+")),
+              ("LAN_10_x", re.compile(r"(?<![\d.])10\.\d+\.\d+\.\d+")),
+              ("LAN_172_16_31", re.compile(r"(?<![\d.])172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+")),
+              ("age_pubkey", re.compile(r"age1[a-z0-9]{20,}")),
+              ("unfinished_marker", re.compile(r"\b(?:" + "TO" + "DO|FIX" + "ME)\b")),
+          ]
+
+          files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          hits = []
+          for rel in files:
+              if rel.startswith(".") and rel == ".env":
+                  hits.append((rel, "tracked_env"))
+              text = Path(rel).read_text(encoding="utf-8", errors="ignore")
+              for label, rx in patterns:
+                  if rx.search(text):
+                      hits.append((rel, label))
+
+          assert not hits, f"Hygiene issues found: {hits}"
+          print(f"Hygiene PASSED across {len(files)} tracked files.")
+          EOF
+
+  control-service-docker:
+    name: Control Service Multi-Stage Docker Test & Build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Run pytest stage
+        run: docker buildx build --target test -f server-stack/control-service/Dockerfile .
+      - name: Build runtime image and verify no secrets baked in
+        run: |
+          docker buildx build --target runtime -t control-service:ci --load -f server-stack/control-service/Dockerfile .
+          docker run --rm --entrypoint sh control-service:ci -c 'test ! -f /app/.env'
+
+  tv-artifacts-docker:
+    name: TV Service (.tpk) & Settings UI (.wgt) Docker Build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Run xUnit + Vitest + Build unsigned .tpk/.wgt
+        run: |
+          docker buildx build --target artifacts --output type=local,dest=./dist/tv -f docker/tv-builder.Dockerfile .
+          ls -la ./dist/tv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tv-unsigned-packages
+          path: ./dist/tv/
