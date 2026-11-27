@@ -1,0 +1,80 @@
+# ==============================================================================
+# Home Assistant Package: Samsung 65QN90B Tizen Hue Sync Ambilight
+# Place in /config/packages/tizen_hue_sync.yaml and enable in configuration.yaml:
+#   homeassistant:
+#     packages: !include_dir_named packages
+# ==============================================================================
+
+input_boolean:
+  tizen_hue_sync:
+    name: "TV Ambilight Sync"
+    icon: mdi:television-ambient-light
+
+input_select:
+  tizen_hue_capture_backend:
+    name: "Ambilight Capture Backend"
+    icon: mdi:video-input-component
+    options:
+      - ppi_hw
+      - video_plane
+      - hybrid_auto
+
+  tizen_hue_edge_mode:
+    name: "Ambilight Edge Topology"
+    icon: mdi:vector-square
+    options:
+      - vertical_bars
+      - three_sided_gradient
+      - full_perimeter
+
+input_number:
+  tizen_hue_brightness:
+    name: "Ambilight Brightness"
+    icon: mdi:brightness-6
+    min: 10
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: slider
+
+  tizen_hue_gamma:
+    name: "Ambilight Gamma"
+    icon: mdi:gamma
+    min: 1.0
+    max: 2.8
+    step: 0.1
+    mode: slider
+
+  tizen_hue_black_crush:
+    name: "Ambilight Black Crush"
+    icon: mdi:contrast-box
+    min: 0
+    max: 80
+    step: 1
+    mode: slider
+
+  tizen_hue_smoothing:
+    name: "Ambilight Smoothing"
+    icon: mdi:sine-wave
+    min: 50
+    max: 400
+    step: 5
+    unit_of_measurement: "ms"
+    mode: slider
+
+template:
+  - switch:
+      - name: "Samsung TV Ambilight"
+        unique_id: samsung_65qn90b_tizen_hue_ambilight
+        icon: mdi:television-ambient-light
+        state: "{{ is_state('input_boolean.tizen_hue_sync', 'on') }}"
+        availability: >
+          {{ not is_state('sensor.tizen_hue_sync_status', 'unavailable') }}
+        turn_on:
+          service: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.tizen_hue_sync
+        turn_off:
+          service: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.tizen_hue_sync

@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tizen-hue-ambilight.local/contracts/config-schema.json",
+  "title": "TizenHueSyncConfig",
+  "description": "Single Source of Truth runtime configuration contract shared across server-stack, tv-service (.tpk), tv-ui (.wgt), and Home Assistant.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "enabled",
+    "capture_backend",
+    "edge_mode",
+    "edge_distribution",
+    "edge_inset_percent",
+    "custom_points",
+    "brightness",
+    "gamma",
+    "black_crush_threshold",
+    "smoothing_ms",
+    "auto_release_on_standby"
+  ],
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Master Ambilight switch. When false, tv-service halts capture and control-service disables HyperHDR LEDDEVICE to release Hue DTLS UDP 2100 streaming."
+    },
+    "capture_backend": {
+      "type": "string",
+      "enum": ["ppi_hw", "video_plane", "hybrid_auto"],
+      "default": "ppi_hw",
+      "description": "Capture backend strategy: ppi_hw (libvideoenhance.so), video_plane (libvideo-capture.so 960x540 NV12), or hybrid_auto (fallback chain)."
+    },
+    "edge_mode": {
+      "type": "string",
+      "enum": ["vertical_bars", "three_sided_gradient", "full_perimeter"],
+      "default": "vertical_bars",
+      "description": "Edge sampling topology matching physical Hue hardware layout."
+    },
+    "edge_distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["left", "top", "right", "bottom"],
+      "default": {
+        "left": 3,
+        "top": 0,
+        "right": 3,
+        "bottom": 0
+      },
+      "properties": {
+        "left": { "type": "integer", "minimum": 0, "maximum": 12, "default": 3 },
+        "top": { "type": "integer", "minimum": 0, "maximum": 12, "default": 0 },
+        "right": { "type": "integer", "minimum": 0, "maximum": 12, "default": 3 },
+        "bottom": { "type": "integer", "minimum": 0, "maximum": 12, "default": 0 }
+      }
+    },
+    "edge_inset_percent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["horizontal", "vertical"],
+      "default": {
+        "horizontal": 6,
+        "vertical": 8
+      },
+      "properties": {
+        "horizontal": { "type": "integer", "minimum": 1, "maximum": 25, "default": 6 },
+        "vertical": { "type": "integer", "minimum": 1, "maximum": 25, "default": 8 }
+      }
+    },
+    "custom_points": {
+      "type": ["array", "null"],
+      "default": null,
+      "description": "Optional v2.0 visual calibration point overrides. When non-null, overrides edge_distribution via CustomPointsStrategy.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x", "y", "weight"],
+        "properties": {
+          "x": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+          "y": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+          "weight": { "type": "number", "minimum": 0.1, "maximum": 2.0, "default": 1.0 }
+        }
+      }
+    },
+    "brightness": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 100,
+      "default": 85,
+      "description": "Output brightness percentage pushed to HyperHDR via JSON-RPC adjustment.scaleOutput."
+    },
+    "gamma": {
+      "type": "number",
+      "minimum": 1.0,
+      "maximum": 2.8,
+      "default": 1.6,
+      "description": "Non-linear gamma exponent applied in tv-service 10-bit color pipeline."
+    },
+    "black_crush_threshold": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 80,
+      "default": 18,
+      "description": "8-bit equivalent black floor below which dark-scene noise snaps to pure (0,0,0)."
+    },
+    "smoothing_ms": {
+      "type": "integer",
+      "minimum": 50,
+      "maximum": 400,
+      "default": 160,
+      "description": "Temporal smoothing window (ms) pushed to HyperHDR via JSON-RPC smoothing."
+    },
+    "auto_release_on_standby": {
+      "type": "boolean",
+      "default": true,
+      "description": "Automatically pause TV capture and disable HyperHDR LEDDEVICE when Samsung 65QN90B enters standby."
+    }
+  }
+}
