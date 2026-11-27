@@ -1,0 +1,10 @@
+{
+  "tv_model": "Samsung 65QN90B",
+  "control_ws_url": "ws://192.0.2.10:8765/ws/tv",
+  "hyperhdr_host": "192.0.2.10",
+  "hyperhdr_flatbuf_port": 19400,
+  "hyperhdr_priority": 150,
+  "hyperhdr_origin": "TizenHueSync Samsung 65QN90B",
+  "frame_width": 64,
+  "frame_height": 36
+}

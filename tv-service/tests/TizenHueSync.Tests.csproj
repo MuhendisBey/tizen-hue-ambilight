@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>10</LangVersion>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.FlatBuffers" Version="25.2.10" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../src/Config/SyncConfig.cs" />
+    <Compile Include="../src/Capture/ICaptureBackend.cs" />
+    <Compile Include="../src/Capture/SamplingStrategies.cs" />
+    <Compile Include="../src/Capture/ColorPipeline.cs" />
+    <Compile Include="../src/Capture/FallbackCaptureBackend.cs" />
+    <Compile Include="../src/Capture/TvPowerMonitor.cs" />
+    <Compile Include="../src/Output/EdgeFrameRenderer.cs" />
+    <Compile Include="../src/Output/HyperHdrFlatBuffersClient.cs" />
+  </ItemGroup>
+
+</Project>

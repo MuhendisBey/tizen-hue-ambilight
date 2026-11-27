@@ -1,0 +1,50 @@
+<Project Sdk="Tizen.NET.Sdk/1.1.9">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!--
+      tizen60 (API level 6): backward-compatible across 2020-2024 Samsung TVs including
+      the target Samsung 65QN90B (2022, Tizen 6.5). net6.0-tizen* requires Tizen 8.0+.
+    -->
+    <TargetFramework>tizen60</TargetFramework>
+    <LangVersion>10</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>TizenHueSync</RootNamespace>
+    <AssemblyName>TizenHueSync</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS0649</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>None</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="tests/**" />
+    <None Remove="tests/**" />
+    <EmbeddedResource Remove="tests/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <TizenTpkFiles Include="res/TizenHueSync.png" Condition="Exists('res/TizenHueSync.png')">
+      <TizenTpkSubDir>shared/res/</TizenTpkSubDir>
+      <TizenTpkFileName>TizenHueSync.png</TizenTpkFileName>
+    </TizenTpkFiles>
+    <TizenTpkFiles Include="res/service-bootstrap.local.json" Condition="Exists('res/service-bootstrap.local.json')">
+      <TizenTpkSubDir>res/</TizenTpkSubDir>
+      <TizenTpkFileName>service-bootstrap.json</TizenTpkFileName>
+    </TizenTpkFiles>
+    <TizenTpkFiles Include="res/service-bootstrap.json" Condition="!Exists('res/service-bootstrap.local.json') and Exists('res/service-bootstrap.json')">
+      <TizenTpkSubDir>res/</TizenTpkSubDir>
+      <TizenTpkFileName>service-bootstrap.json</TizenTpkFileName>
+    </TizenTpkFiles>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.FlatBuffers" Version="25.2.10" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,174 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using TizenHueSync.Capture;
+using TizenHueSync.Config;
+using TizenHueSync.Output;
+using Xunit;
+
+namespace TizenHueSync.Tests
+{
+    internal sealed class StubBackend : ICaptureBackend
+    {
+        private readonly Func<CaptureBatchResult> _onCapture;
+        private readonly bool _initOk;
+
+        public StubBackend(string name, bool initOk, Func<CaptureBatchResult> onCapture)
+        {
+            Name = name;
+            _initOk = initOk;
+            _onCapture = onCapture;
+        }
+
+        public string Name { get; }
+        public string ActiveBackendName => Name;
+        public int RecommendedCycleDelayMs => 0;
+
+        public bool Initialize(out string? error)
+        {
+            error = _initOk ? null : "stub init failed";
+            return _initOk;
+        }
+
+        public CaptureBatchResult Capture(IReadOnlyList<NormalizedSamplePoint> points, CancellationToken token) => _onCapture();
+        public void Dispose() { }
+    }
+
+    public class TizenHueSyncTests
+    {
+        [Fact]
+        public void ColorPipeline_CrushesDarkNoiseToPureZero()
+        {
+            // Threshold 18 (8-bit) = 72 in 10-bit
+            var darkNoise = new Rgb10Sample(60, 70, 50);
+            var crushed = ColorPipeline.Process10BitSample(darkNoise, blackCrush8Bit: 18, gamma: 1.6);
+            Assert.Equal(0, crushed.R);
+            Assert.Equal(0, crushed.G);
+            Assert.Equal(0, crushed.B);
+
+            var brightRed = new Rgb10Sample(1023, 0, 0);
+            var outColor = ColorPipeline.Process10BitSample(brightRed, blackCrush8Bit: 18, gamma: 1.6);
+            Assert.Equal(255, outColor.R);
+            Assert.Equal(0, outColor.G);
+            Assert.Equal(0, outColor.B);
+        }
+
+        [Fact]
+        public void ChromaWeightedSolver_PrefersVividAccentOverPaleGrey()
+        {
+            var pale = new Rgb8(200, 200, 200);   // chroma = 0
+            var vivid = new Rgb8(255, 20, 20);    // chroma = 235
+            var collapsed = ColorPipeline.CollapseChromaWeighted(new[] { pale, pale, vivid });
+            Assert.True(collapsed.R > 240);
+            Assert.True(collapsed.G < 40);
+            Assert.True(collapsed.B < 40);
+        }
+
+        [Fact]
+        public void SamplingStrategies_SupportAsymmetricAndCustomModes()
+        {
+            var cfg = new SyncConfig
+            {
+                EdgeMode = "three_sided_gradient",
+                EdgeDistribution = new EdgeDistributionConfig { Left = 2, Top = 6, Right = 2, Bottom = 4 }
+            };
+            var plan = SamplingStrategyFactory.Create(cfg).BuildPlan(cfg);
+            // 3-sided skips bottom edge even if bottom > 0 in distribution
+            Assert.Equal(10, plan.Points.Count);
+            Assert.False(plan.CollapseVerticalBars);
+
+            cfg.CustomPoints = new List<CustomPointConfig>
+            {
+                new CustomPointConfig { X = 0.05, Y = 0.5, Weight = 1.5 },
+                new CustomPointConfig { X = 0.95, Y = 0.5, Weight = 1.5 }
+            };
+            var customPlan = SamplingStrategyFactory.Create(cfg).BuildPlan(cfg);
+            Assert.Equal("custom_points", customPlan.Mode);
+            Assert.Equal(2, customPlan.Points.Count);
+        }
+
+        [Fact]
+        public void EdgeFrameRenderer_KeepsZeroCountEdgesPureBlackWithZeroBleed()
+        {
+            var frame = new EdgeFrame
+            {
+                Left = new[] { new Rgb8(255, 0, 0) },
+                Right = new[] { new Rgb8(0, 0, 255) },
+                Top = Array.Empty<Rgb8>(),
+                Bottom = Array.Empty<Rgb8>()
+            };
+
+            byte[] img = EdgeFrameRenderer.Render(frame, 64, 36);
+            // Center of top edge (x=32, y=0) MUST be pure black (0,0,0)
+            int topCenter = (0 * 64 + 32) * 3;
+            Assert.Equal(0, img[topCenter]);
+            Assert.Equal(0, img[topCenter + 1]);
+            Assert.Equal(0, img[topCenter + 2]);
+
+            // Center of left edge (x=0, y=18) MUST be pure red (255,0,0)
+            int leftCenter = (18 * 64 + 0) * 3;
+            Assert.Equal(255, img[leftCenter]);
+            Assert.Equal(0, img[leftCenter + 1]);
+            Assert.Equal(0, img[leftCenter + 2]);
+        }
+
+        [Fact]
+        public void FallbackBackend_SwitchesToPpiAfterThreeDrmBlocksAndRecovers()
+        {
+            long clock = 0;
+            int primaryRc = -4;
+            var primary = new StubBackend("video_plane", true, () => new CaptureBatchResult
+            {
+                Success = primaryRc == 0,
+                ReturnCode = primaryRc,
+                ActiveBackendName = "video_plane"
+            });
+            var fallback = new StubBackend("ppi_hw", true, () => new CaptureBatchResult
+            {
+                Success = true,
+                ReturnCode = 0,
+                ActiveBackendName = "ppi_hw"
+            });
+
+            using var hybrid = new FallbackCaptureBackend(primary, fallback, _ => { }, () => clock);
+            Assert.True(hybrid.Initialize(out _));
+
+            var pts = new[] { new NormalizedSamplePoint(ScreenEdge.Left, 0, 0.06, 0.5) };
+            // rc=-4 #1 & #2 stay on primary
+            Assert.Equal(-4, hybrid.Capture(pts, CancellationToken.None).ReturnCode);
+            Assert.Equal(-4, hybrid.Capture(pts, CancellationToken.None).ReturnCode);
+            // rc=-4 #3 degrades immediately to ppi_hw
+            var r3 = hybrid.Capture(pts, CancellationToken.None);
+            Assert.True(r3.Success);
+            Assert.Equal("ppi_hw", hybrid.ActiveBackendName);
+
+            // Recovery probe after 2s hands back to video_plane when rc==0
+            primaryRc = 0;
+            clock = 2500;
+            var r4 = hybrid.Capture(pts, CancellationToken.None);
+            Assert.True(r4.Success);
+            Assert.Equal("video_plane", hybrid.ActiveBackendName);
+        }
+
+        [Fact]
+        public void PowerMonitor_ExtractsStandbyAndOnStatesSafely()
+        {
+            Assert.Equal(TvPowerState.Standby, TvPowerMonitor.ParsePowerState("{\"device\":{\"PowerState\":\"standby\"}}"));
+            Assert.Equal(TvPowerState.On, TvPowerMonitor.ParsePowerState("{\"device\":{\"PowerState\":\"on\"}}"));
+            Assert.Equal(TvPowerState.On, TvPowerMonitor.ParsePowerState("{}"));
+        }
+
+        [Fact]
+        public void FlatBuffersProtocol_FramesBigEndianHeaderAndRoundTrips()
+        {
+            byte[] reg = HyperHdrFlatBuffersProtocol.EncodeRegister("TizenHueSync", 150);
+            byte[] framed = HyperHdrFlatBuffersProtocol.Frame(reg);
+            int len = HyperHdrFlatBuffersProtocol.ReadBigEndianLength(framed);
+            Assert.Equal(reg.Length, len);
+
+            byte[] rgb = new byte[64 * 36 * 3];
+            byte[] img = HyperHdrFlatBuffersProtocol.EncodeRawImage(rgb, 64, 36);
+            Assert.True(img.Length > rgb.Length);
+        }
+    }
+}
