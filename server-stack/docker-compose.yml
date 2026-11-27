@@ -1,0 +1,62 @@
+services:
+  hyperhdr:
+    build:
+      context: ./hyperhdr
+      dockerfile: Dockerfile
+    container_name: tizen-hue-hyperhdr
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      - HYPERHDR_USERDATA=/config
+      - HUE_BRIDGE_IP=${HUE_BRIDGE_IP:-192.0.2.40}
+      - HUE_USERNAME=${HUE_USERNAME:-YOUR_HUE_USERNAME_HERE}
+      - HUE_CLIENTKEY=${HUE_CLIENTKEY:-YOUR_HUE_CLIENTKEY_HERE}
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${HYPERHDR_WEB_PORT:-8090}:8090"
+      - "${BIND_IP:-0.0.0.0}:${HYPERHDR_FLATBUF_PORT:-19400}:19400"
+    volumes:
+      - hyperhdr_config:/config
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  control-service:
+    build:
+      context: ..
+      dockerfile: server-stack/control-service/Dockerfile
+      target: runtime
+    container_name: tizen-hue-control-service
+    restart: unless-stopped
+    mem_limit: 96m
+    depends_on:
+      hyperhdr:
+        condition: service_healthy
+    environment:
+      - CONTROL_HOST=0.0.0.0
+      - CONTROL_PORT=${CONTROL_PORT:-8765}
+      - STATE_FILE_PATH=/app/data/state.json
+      - CONFIG_SCHEMA_PATH=/app/contracts/config-schema.json
+      - HYPERHDR_RPC_URL=${HYPERHDR_RPC_URL:-http://hyperhdr:8090/json-rpc}
+      - HA_WS_URL=${HA_WS_URL:-ws://192.0.2.30:8123/api/websocket}
+      - HA_REST_URL=${HA_REST_URL:-http://192.0.2.30:8123/api}
+      - HA_ACCESS_TOKEN=${HA_ACCESS_TOKEN:-YOUR_HA_ACCESS_TOKEN_HERE}
+      - HA_ENTITY_PREFIX=${HA_ENTITY_PREFIX:-tizen_hue}
+      - TV_MODEL=${TV_MODEL:-Samsung 65QN90B}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${CONTROL_PORT:-8765}:8765"
+    volumes:
+      - control_data:/app/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/v1/status', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  hyperhdr_config:
+  control_data:
