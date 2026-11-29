@@ -2,7 +2,6 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime;
-using System.Text.Json;
 using System.Threading;
 using Tizen.Applications;
 using TizenHueSync.Capture;
@@ -34,41 +33,64 @@ namespace TizenHueSync
 
         protected override void OnCreate()
         {
-            base.OnCreate();
-            _bootstrap = LoadBootstrap();
+            try
+            {
+                base.OnCreate();
+                Log("[Service] OnCreate starting...");
+                _bootstrap = LoadBootstrap();
+                Log($"[Service] Bootstrap loaded: WS={_bootstrap.ControlWsUrl}, HyperHDR={_bootstrap.HyperHdrHost}:{_bootstrap.HyperHdrFlatBufPort}");
 
-            _flatBufClient = new HyperHdrFlatBuffersClient(
-                _bootstrap.HyperHdrHost,
-                _bootstrap.HyperHdrFlatBufPort,
-                _bootstrap.HyperHdrOrigin,
-                _bootstrap.HyperHdrPriority,
-                _bootstrap.FrameWidth,
-                _bootstrap.FrameHeight,
-                Log);
-            _flatBufClient.Start();
+                _flatBufClient = new HyperHdrFlatBuffersClient(
+                    _bootstrap.HyperHdrHost,
+                    _bootstrap.HyperHdrFlatBufPort,
+                    _bootstrap.HyperHdrOrigin,
+                    _bootstrap.HyperHdrPriority,
+                    _bootstrap.FrameWidth,
+                    _bootstrap.FrameHeight,
+                    Log);
+                _flatBufClient.Start();
 
-            _wsClient = new WsConfigClient(_bootstrap.ControlWsUrl, OnConfigReceived, Log);
-            _wsClient.Start();
+                _wsClient = new WsConfigClient(_bootstrap.ControlWsUrl, OnConfigReceived, Log);
+                _wsClient.Start();
 
-            _captureThread = new Thread(CaptureLoop) { IsBackground = true, Name = "CaptureOrchestrator" };
-            _captureThread.Start();
-            Log("[Service] TizenHueSy.CaptureService started.");
+                _captureThread = new Thread(CaptureLoop) { IsBackground = true, Name = "CaptureOrchestrator" };
+                _captureThread.Start();
+                Log("[Service] TizenAmbiS.CaptureService started.");
+            }
+            catch (Exception ex)
+            {
+                Log($"[FATAL] Exception in OnCreate: {ex}");
+            }
         }
 
         private ServiceBootstrapConfig LoadBootstrap()
         {
-            try
+            var searchPaths = new[]
             {
-                string path = Path.Combine(DirectoryInfo.Resource, "service-bootstrap.json");
-                if (File.Exists(path))
+                Path.Combine(DirectoryInfo.Data, "service-bootstrap.json"),
+                Path.Combine(DirectoryInfo.Resource, "service-bootstrap.json"),
+                Path.Combine(DirectoryInfo.Resource, "res", "service-bootstrap.json"),
+                "/home/owner/share/tmp/service-bootstrap.json"
+            };
+
+            foreach (var path in searchPaths)
+            {
+                try
                 {
-                    var loaded = JsonSerializer.Deserialize<ServiceBootstrapConfig>(File.ReadAllText(path));
-                    if (loaded != null) return loaded;
+                    if (File.Exists(path))
+                    {
+                        var loaded = MiniJson.ParseBootstrap(File.ReadAllText(path));
+                        if (loaded != null)
+                        {
+                            Log($"[Bootstrap] Loaded bootstrap configuration from {path}");
+                            return loaded;
+                        }
+                    }
                 }
-            }
-            catch (Exception ex)
-            {
-                Log($"[Bootstrap] Failed to read service-bootstrap.json: {ex.Message}");
+                catch (Exception ex)
+                {
+                    Log($"[Bootstrap] Failed reading {path}: {ex.Message}");
+                }
             }
             return new ServiceBootstrapConfig();
         }
@@ -235,13 +257,30 @@ namespace TizenHueSync
             base.OnTerminate();
         }
 
-        private static void Log(string msg) => Console.WriteLine($"{DateTime.UtcNow:O} {msg}");
+        private static void Log(string msg)
+        {
+            string line = $"{DateTime.UtcNow:O} {msg}";
+            Console.WriteLine(line);
+            try
+            {
+                File.AppendAllText("/home/owner/share/tmp/tizen-hue-service.log", line + Environment.NewLine);
+            }
+            catch { }
+        }
 
         private static void Main(string[] args)
         {
-            // Tizen dotnet-launcher ignores runtimeconfig.json; force Batch GC programmatically.
-            GCSettings.LatencyMode = GCLatencyMode.Batch;
-            new CaptureServiceApp().Run(args);
+            try
+            {
+                Log("[Service] Main entry point reached.");
+                // Tizen dotnet-launcher ignores runtimeconfig.json; force Batch GC programmatically.
+                GCSettings.LatencyMode = GCLatencyMode.Batch;
+                new CaptureServiceApp().Run(args);
+            }
+            catch (Exception ex)
+            {
+                Log($"[FATAL] Unhandled exception in Main: {ex}");
+            }
         }
     }
 }

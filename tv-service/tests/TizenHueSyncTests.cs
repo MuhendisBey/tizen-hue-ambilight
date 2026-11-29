@@ -159,6 +159,45 @@ namespace TizenHueSync.Tests
         }
 
         [Fact]
+        public void MiniJson_ParsesBootstrapAndSyncConfigAccurately()
+        {
+            string bootJson = "{\"tv_model\":\"Samsung 65QN90B\",\"control_ws_url\":\"ws://192.0.2.10:8765/ws/tv\",\"hyperhdr_host\":\"192.0.2.10\",\"hyperhdr_flatbuf_port\":19400,\"hyperhdr_priority\":150,\"hyperhdr_origin\":\"TizenAmbiS\",\"frame_width\":64,\"frame_height\":36}";
+            var boot = MiniJson.ParseBootstrap(bootJson);
+            Assert.Equal("Samsung 65QN90B", boot.TvModel);
+            Assert.Equal("ws://192.0.2.10:8765/ws/tv", boot.ControlWsUrl);
+            Assert.Equal("192.0.2.10", boot.HyperHdrHost);
+            Assert.Equal(19400, boot.HyperHdrFlatBufPort);
+            Assert.Equal(150, boot.HyperHdrPriority);
+            Assert.Equal("TizenAmbiS", boot.HyperHdrOrigin);
+
+            string cfgJson = "{\"type\":\"config\",\"config\":{\"enabled\":true,\"capture_backend\":\"ppi_hw\",\"edge_mode\":\"vertical_bars\",\"edge_distribution\":{\"left\":3,\"top\":0,\"right\":3,\"bottom\":0},\"brightness\":90,\"gamma\":1.8,\"smoothing_ms\":180}}";
+            var cfg = MiniJson.ParseSyncConfig(cfgJson);
+            Assert.True(cfg.Enabled);
+            Assert.Equal("ppi_hw", cfg.CaptureBackend);
+            Assert.Equal("vertical_bars", cfg.EdgeMode);
+            Assert.Equal(3, cfg.EdgeDistribution.Left);
+            Assert.Equal(3, cfg.EdgeDistribution.Right);
+            Assert.Equal(90, cfg.Brightness);
+            Assert.Equal(1.8, cfg.Gamma);
+            Assert.Equal(180, cfg.SmoothingMs);
+
+            var snap = new TelemetrySnapshot
+            {
+                TvModel = "Samsung 65QN90B",
+                TvPowerState = "on",
+                ActiveCaptureBackend = "ppi_hw",
+                ActualFps = 16.7,
+                TotalSamplePoints = 6,
+                LastRc = 0,
+                HyperHdrFlatBufConnected = true
+            };
+            string teleJson = MiniJson.SerializeTelemetry(snap);
+            Assert.Contains("\"actual_fps\":16.7", teleJson);
+            Assert.Contains("\"active_capture_backend\":\"ppi_hw\"", teleJson);
+            Assert.Contains("\"hyperhdr_flatbuf_connected\":true", teleJson);
+        }
+
+        [Fact]
         public void FlatBuffersProtocol_FramesBigEndianHeaderAndRoundTrips()
         {
             byte[] reg = HyperHdrFlatBuffersProtocol.EncodeRegister("TizenHueSync", 150);

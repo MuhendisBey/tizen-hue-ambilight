@@ -61,8 +61,8 @@ export interface RuntimeStatus {
   odd_points_parity_hint: boolean;
 }
 
-export const SERVICE_APP_ID = 'TizenHueSy.CaptureService';
-export const DEFAULT_CONTROL_URL = 'http://192.0.2.10:8765';
+export const SERVICE_APP_ID = 'TizenAmbiS.CaptureService';
+export const DEFAULT_CONTROL_URL = import.meta.env.VITE_CONTROL_URL || 'http://192.0.2.10:8765';
 
 export function computeTheoreticalPpiFps(totalPoints: number, measureDelayMs = 20): number {
   if (totalPoints <= 0) return 0;

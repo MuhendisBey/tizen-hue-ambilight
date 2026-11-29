@@ -5,7 +5,8 @@
 ## 1. Non-Negotiable Engineering Guardrails
 - **Zero Secrets / Zero RFC1918 LAN IPs:** Never commit `.env`, `settings.yaml`, `secrets.env*`, `*.p12`, `profiles.xml`, `192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`, or real tokens/age keys. Always use RFC 5737 placeholders (`192.0.2.x`).
 - **Tizen 6.5 Target (`Samsung 65QN90B`):**
-  - Package ID MUST remain exact 10 chars: `TizenHueSy` (`TizenHueSy.CaptureService`, `TizenHueSy.SettingsUI`).
+  - Package Layout: Hybrid `.wgt` (`TizenAmbiU` package with `TizenAmbiU.SettingsUI` launcher and `TizenAmbiU.TizenHueSync` background service) packed via `tz pack` or standalone `.tpk`/`.wgt`.
+  - Zero out-of-band runtime dependencies: CoreCLR on Tizen 6.5 lacks `System.Text.Json` in shared framework; `MiniJson` provides zero-dependency JSON serialization.
   - `tv-service/TizenHueSync.csproj` MUST target `<TargetFramework>tizen60</TargetFramework>` (`Tizen.NET.Sdk/1.1.9`) — `net6.0-tizen*` fails to start on Tizen 6.5.
   - `Program.Main()` MUST set `GCSettings.LatencyMode = GCLatencyMode.Batch` because Tizen `dotnet-launcher` ignores `.runtimeconfig.json`.
   - `tv-ui/vite.config.ts` MUST target `es2019` + `chrome85` + `format: 'iife'` with `<script defer>` (Tizen `file://` blocks ES modules) and ZERO `backdrop-filter`.

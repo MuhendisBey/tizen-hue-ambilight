@@ -81,7 +81,7 @@
   },
   "network": {
     "apiAuth": false,
-    "internetAccessAPI": false,
+    "internetAccessAPI": true,
     "localApiAuth": false,
     "restirctedInternetAccessAPI": false,
     "trustedNetworks": ["192.0.2.0/24"]

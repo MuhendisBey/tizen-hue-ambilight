@@ -2,24 +2,11 @@ using System;
 using System.IO;
 using System.Net.WebSockets;
 using System.Text;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace TizenHueSync.Config
 {
-    public sealed class TelemetrySnapshot
-    {
-        public string TvModel { get; set; } = "Samsung 65QN90B";
-        public string TvPowerState { get; set; } = "on";
-        public string ActiveCaptureBackend { get; set; } = "ppi_hw";
-        public double ActualFps { get; set; }
-        public int TotalSamplePoints { get; set; }
-        public int LastRc { get; set; }
-        public string? LastError { get; set; }
-        public bool HyperHdrFlatBufConnected { get; set; }
-    }
-
     /// <summary>
     /// Persistent WebSocket client talking to control-service (/ws/tv) for live config push and telemetry.
     /// </summary>
@@ -55,25 +42,12 @@ namespace TizenHueSync.Config
 
         public async Task SendPowerStateAsync(string powerState)
         {
-            var json = JsonSerializer.Serialize(new { type = "power_state", state = powerState });
-            await SendTextAsync(json);
+            await SendTextAsync(MiniJson.SerializePowerState(powerState));
         }
 
         public async Task SendTelemetryAsync(TelemetrySnapshot t)
         {
-            var payload = new
-            {
-                type = "telemetry",
-                tv_model = t.TvModel,
-                tv_power_state = t.TvPowerState,
-                active_capture_backend = t.ActiveCaptureBackend,
-                actual_fps = Math.Round(t.ActualFps, 1),
-                total_sample_points = t.TotalSamplePoints,
-                last_rc = t.LastRc,
-                last_error = t.LastError,
-                hyperhdr_flatbuf_connected = t.HyperHdrFlatBufConnected
-            };
-            await SendTextAsync(JsonSerializer.Serialize(payload));
+            await SendTextAsync(MiniJson.SerializeTelemetry(t));
         }
 
         private async Task SendTextAsync(string json)
@@ -166,13 +140,7 @@ namespace TizenHueSync.Config
         {
             try
             {
-                using var doc = JsonDocument.Parse(json);
-                var root = doc.RootElement;
-                if (!root.TryGetProperty("type", out var typeProp)) return;
-                if (typeProp.GetString() != "config") return;
-                if (!root.TryGetProperty("config", out var cfgProp)) return;
-
-                var next = JsonSerializer.Deserialize<SyncConfig>(cfgProp.GetRawText());
+                var next = MiniJson.ParseSyncConfig(json);
                 if (next != null) _onConfigUpdated(next);
             }
             catch (Exception ex)

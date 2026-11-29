@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <Compile Include="../src/Config/SyncConfig.cs" />
+    <Compile Include="../src/Config/MiniJson.cs" />
     <Compile Include="../src/Capture/ICaptureBackend.cs" />
     <Compile Include="../src/Capture/SamplingStrategies.cs" />
     <Compile Include="../src/Capture/ColorPipeline.cs" />

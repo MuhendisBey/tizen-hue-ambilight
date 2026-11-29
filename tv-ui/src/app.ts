@@ -79,7 +79,9 @@ export class SettingsApp {
 
     window.addEventListener('keydown', (e: KeyboardEvent) => this.handleKeyDown(e));
     this.render();
-    void this.client.fetchStatus();
+    void this.client.fetchStatus().then(() => {
+      void this.client.wakeCaptureService();
+    });
     this.client.connectWebSocket();
   }
 
@@ -352,7 +354,7 @@ export class SettingsApp {
       '<span>' +
       escapeHtml(this.toastMessage) +
       '</span>' +
-      '<span>v0.1.0 • Package TizenHueSy</span>' +
+      '<span>v0.1.0 • Package TizenAmbiU</span>' +
       '</footer>' +
       '</div>';
 

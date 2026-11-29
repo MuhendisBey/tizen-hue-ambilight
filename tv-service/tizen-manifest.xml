@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns="http://tizen.org/ns/packages" api-version="5.5" package="TizenHueSy" version="0.1.0">
-  <profile name="tv" />
-  <service-application appid="TizenHueSy.CaptureService"
+<manifest xmlns="http://tizen.org/ns/packages" api-version="5.5" package="TizenAmbiS" version="0.1.0">
+  <profile name="common" />
+  <service-application appid="TizenAmbiS.CaptureService"
                        exec="TizenHueSync.dll"
                        type="dotnet"
                        multiple="false"

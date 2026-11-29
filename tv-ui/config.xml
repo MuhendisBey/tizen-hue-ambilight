@@ -5,8 +5,9 @@
   <content src="index.html"/>
   <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
   <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
-  <tizen:application id="TizenHueSy.SettingsUI" package="TizenHueSy" required_version="5.5"/>
+  <tizen:application id="TizenAmbiU.SettingsUI" package="TizenAmbiU" required_version="5.5"/>
   <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+  <tizen:privilege name="http://developer.samsung.com/privilege/contentanalysis"/>
   <tizen:privilege name="http://tizen.org/privilege/internet"/>
   <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
   <access origin="*" subdomains="true"/>
