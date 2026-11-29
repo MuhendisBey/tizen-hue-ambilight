@@ -1,6 +1,6 @@
 # AGENTS.md — `tizen-hue-ambilight` (Public Monorepo)
 
-**Current Milestone:** `v0.1.0` (Docker-verified builds, unit/integration tests, and hygiene checks; live Samsung 65QN90B + Proxmox LXC E2E pending)
+**Current Milestone:** `v1.0.0` (Production-ready release: Live Samsung 65QN90B FlatBuffers streaming, Proxmox LXC server stack, Home Assistant Native WS integration, and Hue Entertainment v2 sync verified)
 
 ## 1. Non-Negotiable Engineering Guardrails
 - **Zero Secrets / Zero RFC1918 LAN IPs:** Never commit `.env`, `settings.yaml`, `secrets.env*`, `*.p12`, `profiles.xml`, `192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`, or real tokens/age keys. Always use RFC 5737 placeholders (`192.0.2.x`).

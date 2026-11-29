@@ -26,10 +26,10 @@ All build and test toolchains run inside multi-stage Dockerfiles (`# syntax=dock
 ```bash
 # 1. Run control-service pytest suite & build non-root runtime image
 docker buildx build --target test -f server-stack/control-service/Dockerfile .
-docker buildx build --target runtime -t tizen-hue-control-service:v0.1.0 -f server-stack/control-service/Dockerfile .
+docker buildx build --target runtime -t tizen-hue-control-service:v1.0.0 -f server-stack/control-service/Dockerfile .
 
 # 2. Build HyperHDR v22 headless runtime image
-docker buildx build -t tizen-hue-hyperhdr:v0.1.0 server-stack/hyperhdr
+docker buildx build -t tizen-hue-hyperhdr:v1.0.0 server-stack/hyperhdr
 
 # 3. Run C# xUnit + Vitest + Chromium 85 bundle audit & export .tpk/.wgt
 docker buildx build --target artifacts --output type=local,dest=./dist/tv -f docker/tv-builder.Dockerfile .

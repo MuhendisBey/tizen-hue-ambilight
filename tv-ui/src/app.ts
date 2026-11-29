@@ -354,7 +354,7 @@ export class SettingsApp {
       '<span>' +
       escapeHtml(this.toastMessage) +
       '</span>' +
-      '<span>v0.1.0 • Package TizenAmbiU</span>' +
+      '<span>v1.0.0 • Package TizenAmbiU</span>' +
       '</footer>' +
       '</div>';
 
