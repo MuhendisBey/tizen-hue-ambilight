@@ -149,7 +149,7 @@ export class SettingsApp {
     } else if (id === 'btn-preset-bars') {
       void this.client.patchConfig({
         edge_mode: 'vertical_bars',
-        edge_distribution: { left: 3, top: 0, right: 3, bottom: 0 },
+        edge_distribution: { left: 4, top: 0, right: 4, bottom: 0 },
       });
     } else if (id === 'btn-preset-strip') {
       void this.client.patchConfig({
@@ -298,7 +298,7 @@ export class SettingsApp {
       '<div class="preset-group">' +
       '<button data-focus-id="btn-preset-bars" class="' +
       this.focusCls('btn-preset-bars', 'btn') +
-      '">2x Vertical Bars [3-0-3-0]</button>' +
+      '">2x Vertical Bars [4-0-4-0]</button>' +
       '<button data-focus-id="btn-preset-strip" class="' +
       this.focusCls('btn-preset-strip', 'btn') +
       '">3-Sided Strip [3-1-3-0]</button>' +
@@ -354,7 +354,7 @@ export class SettingsApp {
       '<span>' +
       escapeHtml(this.toastMessage) +
       '</span>' +
-      '<span>v1.0.0 • Package TizenAmbiU</span>' +
+      '<span>v1.0.1 • Package TizenAmbiU</span>' +
       '</footer>' +
       '</div>';
 

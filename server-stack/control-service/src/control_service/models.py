@@ -33,9 +33,9 @@ class EdgeDistribution(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    left: int = Field(default=3, ge=0, le=12)
+    left: int = Field(default=4, ge=0, le=12)
     top: int = Field(default=0, ge=0, le=12)
-    right: int = Field(default=3, ge=0, le=12)
+    right: int = Field(default=4, ge=0, le=12)
     bottom: int = Field(default=0, ge=0, le=12)
 
     @property
@@ -48,7 +48,7 @@ class EdgeInsetPercent(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    horizontal: int = Field(default=6, ge=1, le=25)
+    horizontal: int = Field(default=10, ge=1, le=25)
     vertical: int = Field(default=8, ge=1, le=25)
 
 
@@ -74,9 +74,9 @@ class SyncConfig(BaseModel):
     edge_inset_percent: EdgeInsetPercent = Field(default_factory=EdgeInsetPercent)
     custom_points: list[CustomPoint] | None = None
     brightness: int = Field(default=85, ge=10, le=100)
-    gamma: float = Field(default=1.6, ge=1.0, le=2.8)
-    black_crush_threshold: int = Field(default=18, ge=0, le=80)
-    smoothing_ms: int = Field(default=160, ge=50, le=400)
+    gamma: float = Field(default=1.45, ge=1.0, le=2.8)
+    black_crush_threshold: int = Field(default=12, ge=0, le=80)
+    smoothing_ms: int = Field(default=260, ge=50, le=400)
     auto_release_on_standby: bool = True
 
     @property
@@ -128,7 +128,7 @@ class TvTelemetry(BaseModel):
     tv_power_state: str = "unknown"
     active_capture_backend: str = "ppi_hw"
     actual_fps: float = 0.0
-    total_sample_points: int = 6
+    total_sample_points: int = 8
     last_rc: int = 0
     last_error: str | None = None
     hyperhdr_flatbuf_connected: bool = False

@@ -58,7 +58,7 @@ def create_app(
 
     app = FastAPI(
         title="Tizen Hue Sync Control Service",
-        version="1.0.0",
+        version="1.0.1",
         lifespan=lifespan,
     )
     app.add_middleware(

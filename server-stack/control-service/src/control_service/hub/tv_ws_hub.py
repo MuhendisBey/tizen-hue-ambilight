@@ -136,6 +136,7 @@ class TvControlHub:
             self._telemetry.updated_at = datetime.now(timezone.utc).isoformat()
             logger.info("TV power state updated -> %s", state)
         elif msg_type == "telemetry":
+            telem = payload.get("payload") if isinstance(payload.get("payload"), dict) else payload
             for field in (
                 "tv_model",
                 "tv_power_state",
@@ -146,8 +147,8 @@ class TvControlHub:
                 "last_error",
                 "hyperhdr_flatbuf_connected",
             ):
-                if field in payload:
-                    setattr(self._telemetry, field, payload[field])
+                if field in telem:
+                    setattr(self._telemetry, field, telem[field])
             self._telemetry.tv_connected = True
             self._telemetry.updated_at = datetime.now(timezone.utc).isoformat()
         else:
@@ -155,8 +156,12 @@ class TvControlHub:
 
         next_streaming = self.effective_streaming
         if next_streaming != prev_streaming:
-            logger.info("Effective streaming changed (%s -> %s); updating HyperHDR LEDDEVICE", prev_streaming, next_streaming)
-            await self._hyperhdr.set_led_device_state(next_streaming)
+            logger.info(
+                "Effective streaming changed (%s -> %s); syncing HyperHDR config & LEDDEVICE",
+                prev_streaming,
+                next_streaming,
+            )
+            await self._hyperhdr.apply_config(self._config, next_streaming)
 
         status = self.build_status()
         await self._broadcast_ui({"type": "status", "status": status.model_dump(mode="json")})

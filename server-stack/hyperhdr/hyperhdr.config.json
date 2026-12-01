@@ -39,7 +39,7 @@
     "hardwareLedCount": 2,
     "latchTime": 0,
     "output": "192.0.2.40",
-    "rewriteTime": 20,
+    "refreshTime": 33,
     "signalDetection": false,
     "switchOffOnBlack": true,
     "type": "philipshue",
@@ -87,11 +87,12 @@
     "trustedNetworks": ["192.0.2.0/24"]
   },
   "smoothing": {
-    "continuousOutput": true,
+    "antiFlickeringFilter": false,
+    "continuousOutput": false,
     "enable": true,
-    "time_ms": 160,
-    "type": "linear",
-    "updateFrequency": 50.0
+    "time_ms": 260,
+    "type": "ExponentialInterpolator",
+    "updateFrequency": 30.0
   },
   "webConfig": {
     "crtPath": "",

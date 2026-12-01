@@ -73,7 +73,8 @@ def test_state_store_atomic_roundtrip_and_schema_validation(tmp_path: Path) -> N
     initial = store.load()
     assert initial.enabled is True
     assert initial.capture_backend == CaptureBackend.PPI_HW
-    assert initial.edge_distribution == EdgeDistribution(left=3, top=0, right=3, bottom=0)
+    assert initial.edge_distribution == EdgeDistribution(left=4, top=0, right=4, bottom=0)
+    assert initial.smoothing_ms == 260
     assert state_file.is_file()
 
     updated = initial.model_copy(
@@ -166,10 +167,24 @@ def test_rest_and_ws_tv_standby_auto_release(tmp_path: Path) -> None:
             pushed_tv = tv_ws.receive_json()
             assert pushed_tv["type"] == "config"
             assert pushed_tv["config"]["edge_distribution"]["top"] == 6
-            assert fake_hh.applied[-1] == (90, 160, True)
+            assert fake_hh.applied[-1] == (90, 260, True)
 
             # Drain UI broadcast from patch
             ui_ws.receive_json()
+
+            # Nested telemetry payload from tv-service updates actual_fps & flatbuf state
+            tv_ws.send_json(
+                {
+                    "type": "telemetry",
+                    "payload": {
+                        "actual_fps": 12.4,
+                        "hyperhdr_flatbuf_connected": True,
+                    },
+                }
+            )
+            tele_msg = ui_ws.receive_json()
+            assert tele_msg["status"]["telemetry"]["actual_fps"] == 12.4
+            assert tele_msg["status"]["telemetry"]["hyperhdr_flatbuf_connected"] is True
 
             # TV sends standby event -> HyperHDR LEDDEVICE disabled automatically
             tv_ws.send_json({"type": "power_state", "state": "standby"})
@@ -177,6 +192,15 @@ def test_rest_and_ws_tv_standby_auto_release(tmp_path: Path) -> None:
             assert standby_msg["status"]["telemetry"]["tv_power_state"] == "standby"
             assert standby_msg["status"]["effective_streaming"] is False
             assert fake_hh.led_states[-1] is False
+
+            # TV wakes from standby -> full config (brightness + smoothing) re-pushed to HyperHDR
+            applied_before_wake = len(fake_hh.applied)
+            tv_ws.send_json({"type": "power_state", "state": "on"})
+            wake_msg = ui_ws.receive_json()
+            assert wake_msg["status"]["telemetry"]["tv_power_state"] == "on"
+            assert wake_msg["status"]["effective_streaming"] is True
+            assert len(fake_hh.applied) == applied_before_wake + 1
+            assert fake_hh.applied[-1] == (90, 260, True)
 
             # Toggle off/on via REST
             toggle_resp = client.post("/api/v1/toggle", json={"enabled": False})

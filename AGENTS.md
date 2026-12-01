@@ -1,6 +1,6 @@
 # AGENTS.md — `tizen-hue-ambilight` (Public Monorepo)
 
-**Current Milestone:** `v1.0.0` (Production-ready release: Live Samsung 65QN90B FlatBuffers streaming, Proxmox LXC server stack, Home Assistant Native WS integration, and Hue Entertainment v2 sync verified)
+**Current Milestone:** `v1.0.1` (Anti-flash stabilization: luminance-decoupled chroma solver, asymmetric `EdgeTemporalFilter`, HyperHDR `ExponentialInterpolator`, standby wake sync, and nested telemetry fix verified live)
 
 ## 1. Non-Negotiable Engineering Guardrails
 - **Zero Secrets / Zero RFC1918 LAN IPs:** Never commit `.env`, `settings.yaml`, `secrets.env*`, `*.p12`, `profiles.xml`, `192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`, or real tokens/age keys. Always use RFC 5737 placeholders (`192.0.2.x`).
@@ -19,13 +19,13 @@
 | `enabled` | `bool` | `true` | Releases HyperHDR `LEDDEVICE` when `false` |
 | `capture_backend` | `ppi_hw \| video_plane \| hybrid_auto` | `ppi_hw` | Hot-swappable via `CaptureBackendFactory` |
 | `edge_mode` | `vertical_bars \| three_sided_gradient \| full_perimeter` | `vertical_bars` | Strategy-driven edge layout |
-| `edge_distribution` | `{left, top, right, bottom}` (`0..12`) | `3-0-3-0` | Supports asymmetric arrays (`2-6-2-0`) |
-| `edge_inset_percent` | `{horizontal, vertical}` (`1..25`) | `6 / 8` | Bezel/letterbox margin inset |
+| `edge_distribution` | `{left, top, right, bottom}` (`0..12`) | `4-0-4-0` | Supports asymmetric arrays (`2-6-2-0`) |
+| `edge_inset_percent` | `{horizontal, vertical}` (`1..25`) | `10 / 8` | Bezel/letterbox margin inset |
 | `custom_points` | `[{x,y,weight}] \| null` | `null` | v2.0 GUI calibration override (`CustomPointsStrategy`) |
 | `brightness` | `int` (`10..100`) | `85` | Mapped to HyperHDR `scaleOutput` |
-| `gamma` | `float` (`1.0..2.8`) | `1.6` | Applied in `tv-service` 10-bit pipeline |
-| `black_crush_threshold` | `int` (`0..80`) | `18` | Snaps dark-scene noise to `(0,0,0)` |
-| `smoothing_ms` | `int` (`50..400`) | `160` | Pushed to HyperHDR `smoothing.all` |
+| `gamma` | `float` (`1.0..2.8`) | `1.45` | Direct gamma applied in `tv-service` 10-bit pipeline |
+| `black_crush_threshold` | `int` (`0..80`) | `12` | Snaps dark-scene noise to `(0,0,0)` |
+| `smoothing_ms` | `int` (`50..400`) | `260` | Pushed to HyperHDR `smoothing.all` & `EdgeTemporalFilter` |
 | `auto_release_on_standby` | `bool` | `true` | Driven by `TvPowerMonitor` (`127.0.0.1:8001/api/v2/`) |
 
 ## 3. Module Map

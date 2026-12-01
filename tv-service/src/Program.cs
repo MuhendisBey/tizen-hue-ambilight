@@ -111,8 +111,10 @@ namespace TizenHueSync
         private void CaptureLoop()
         {
             ICaptureBackend? backend = null;
+            EdgeTemporalFilter temporalFilter = new EdgeTemporalFilter();
             byte[] renderBuffer = new byte[_bootstrap.FrameWidth * _bootstrap.FrameHeight * 3];
             long lastTelemetryMs = 0;
+            long lastLoopTick = Environment.TickCount64;
 
             try
             {
@@ -130,6 +132,7 @@ namespace TizenHueSync
 
                     if (hotSwap)
                     {
+                        temporalFilter.Reset();
                         backend?.Dispose();
                         backend = CaptureBackendFactory.Create(_activeBackendConfigName, Log);
                         if (!backend.Initialize(out string? initErr))
@@ -152,9 +155,11 @@ namespace TizenHueSync
 
                     if (!shouldStream || backend == null)
                     {
+                        temporalFilter.Reset();
                         _lastFps = 0.0;
                         PublishTelemetryIfDue(ref lastTelemetryMs, cfg, powerStr);
                         Thread.Sleep(400);
+                        lastLoopTick = Environment.TickCount64;
                         continue;
                     }
 
@@ -164,6 +169,10 @@ namespace TizenHueSync
                     var sw = Stopwatch.StartNew();
                     CaptureBatchResult result = backend.Capture(plan.Points, _cts.Token);
                     sw.Stop();
+
+                    long nowTick = Environment.TickCount64;
+                    double dtMs = Math.Max(1.0, nowTick - lastLoopTick);
+                    lastLoopTick = nowTick;
 
                     _lastActiveBackend = result.ActiveBackendName;
                     _lastRc = result.ReturnCode;
@@ -176,6 +185,7 @@ namespace TizenHueSync
                             result.Samples,
                             cfg.BlackCrushThreshold,
                             cfg.Gamma);
+                        edgeFrame = temporalFilter.Apply(edgeFrame, dtMs, cfg.SmoothingMs);
 
                         EdgeFrameRenderer.Render(edgeFrame, _bootstrap.FrameWidth, _bootstrap.FrameHeight, renderBuffer);
                         byte[] frameCopy = (byte[])renderBuffer.Clone();

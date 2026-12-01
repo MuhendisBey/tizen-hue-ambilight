@@ -41,15 +41,15 @@
       "additionalProperties": false,
       "required": ["left", "top", "right", "bottom"],
       "default": {
-        "left": 3,
+        "left": 4,
         "top": 0,
-        "right": 3,
+        "right": 4,
         "bottom": 0
       },
       "properties": {
-        "left": { "type": "integer", "minimum": 0, "maximum": 12, "default": 3 },
+        "left": { "type": "integer", "minimum": 0, "maximum": 12, "default": 4 },
         "top": { "type": "integer", "minimum": 0, "maximum": 12, "default": 0 },
-        "right": { "type": "integer", "minimum": 0, "maximum": 12, "default": 3 },
+        "right": { "type": "integer", "minimum": 0, "maximum": 12, "default": 4 },
         "bottom": { "type": "integer", "minimum": 0, "maximum": 12, "default": 0 }
       }
     },
@@ -58,11 +58,11 @@
       "additionalProperties": false,
       "required": ["horizontal", "vertical"],
       "default": {
-        "horizontal": 6,
+        "horizontal": 10,
         "vertical": 8
       },
       "properties": {
-        "horizontal": { "type": "integer", "minimum": 1, "maximum": 25, "default": 6 },
+        "horizontal": { "type": "integer", "minimum": 1, "maximum": 25, "default": 10 },
         "vertical": { "type": "integer", "minimum": 1, "maximum": 25, "default": 8 }
       }
     },
@@ -92,21 +92,21 @@
       "type": "number",
       "minimum": 1.0,
       "maximum": 2.8,
-      "default": 1.6,
+      "default": 1.45,
       "description": "Non-linear gamma exponent applied in tv-service 10-bit color pipeline."
     },
     "black_crush_threshold": {
       "type": "integer",
       "minimum": 0,
       "maximum": 80,
-      "default": 18,
+      "default": 12,
       "description": "8-bit equivalent black floor below which dark-scene noise snaps to pure (0,0,0)."
     },
     "smoothing_ms": {
       "type": "integer",
       "minimum": 50,
       "maximum": 400,
-      "default": 160,
+      "default": 260,
       "description": "Temporal smoothing window (ms) pushed to HyperHDR via JSON-RPC smoothing."
     },
     "auto_release_on_standby": {

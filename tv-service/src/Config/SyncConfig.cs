@@ -29,9 +29,9 @@ namespace TizenHueSync.Config
 
     public sealed class EdgeDistributionConfig
     {
-        public int Left { get; set; } = 3;
+        public int Left { get; set; } = 4;
         public int Top { get; set; } = 0;
-        public int Right { get; set; } = 3;
+        public int Right { get; set; } = 4;
         public int Bottom { get; set; } = 0;
 
         public int TotalPoints => Math.Max(0, Left) + Math.Max(0, Top) + Math.Max(0, Right) + Math.Max(0, Bottom);
@@ -39,7 +39,7 @@ namespace TizenHueSync.Config
 
     public sealed class EdgeInsetConfig
     {
-        public int Horizontal { get; set; } = 6;
+        public int Horizontal { get; set; } = 10;
         public int Vertical { get; set; } = 8;
     }
 
@@ -62,9 +62,9 @@ namespace TizenHueSync.Config
         public EdgeInsetConfig EdgeInsetPercent { get; set; } = new EdgeInsetConfig();
         public List<CustomPointConfig>? CustomPoints { get; set; }
         public int Brightness { get; set; } = 85;
-        public double Gamma { get; set; } = 1.6;
-        public int BlackCrushThreshold { get; set; } = 18;
-        public int SmoothingMs { get; set; } = 160;
+        public double Gamma { get; set; } = 1.45;
+        public int BlackCrushThreshold { get; set; } = 12;
+        public int SmoothingMs { get; set; } = 260;
         public bool AutoReleaseOnStandby { get; set; } = true;
 
         public SyncConfig Clone()
@@ -85,14 +85,14 @@ namespace TizenHueSync.Config
                 EdgeMode = EdgeMode,
                 EdgeDistribution = new EdgeDistributionConfig
                 {
-                    Left = EdgeDistribution?.Left ?? 3,
+                    Left = EdgeDistribution?.Left ?? 4,
                     Top = EdgeDistribution?.Top ?? 0,
-                    Right = EdgeDistribution?.Right ?? 3,
+                    Right = EdgeDistribution?.Right ?? 4,
                     Bottom = EdgeDistribution?.Bottom ?? 0
                 },
                 EdgeInsetPercent = new EdgeInsetConfig
                 {
-                    Horizontal = EdgeInsetPercent?.Horizontal ?? 6,
+                    Horizontal = EdgeInsetPercent?.Horizontal ?? 10,
                     Vertical = EdgeInsetPercent?.Vertical ?? 8
                 },
                 CustomPoints = customCopy,

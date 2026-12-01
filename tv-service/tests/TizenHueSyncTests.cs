@@ -65,6 +65,53 @@ namespace TizenHueSync.Tests
         }
 
         [Fact]
+        public void ChromaWeightedSolver_CapsSinglePointFlashAgainstDarkBackground()
+        {
+            var dark = new Rgb8(0, 0, 0);
+            var warmHand = new Rgb8(200, 135, 95);
+            // 1 bright point among 4 points -> spatialMeanPeak = 50 -> targetPeak <= 57.5
+            var collapsed = ColorPipeline.CollapseChromaWeighted(new[] { dark, dark, dark, warmHand });
+            Assert.True(collapsed.R <= 60, $"Expected R <= 60 to avoid flash, got {collapsed.R}");
+            Assert.True(collapsed.R > collapsed.G && collapsed.G > collapsed.B);
+        }
+
+        [Fact]
+        public void ColorPipeline_GammaAboveOneRollsOffShadowsSmoothly()
+        {
+            // Half-scale 10-bit input (512) with gamma > 1.0 should compress rather than lift above linear 128
+            var mid = new Rgb10Sample(512, 512, 512);
+            var outColor = ColorPipeline.Process10BitSample(mid, blackCrush8Bit: 12, gamma: 1.45);
+            Assert.InRange(outColor.R, 70, 120);
+        }
+
+        [Fact]
+        public void EdgeTemporalFilter_DampensSingleFrameHandFlashAndConvergesOnSustainedScene()
+        {
+            var filter = new EdgeTemporalFilter();
+            var baseline = new EdgeFrame
+            {
+                Left = new[] { new Rgb8(10, 10, 20) },
+                Right = new[] { new Rgb8(10, 10, 20) }
+            };
+            var spike = new EdgeFrame
+            {
+                Left = new[] { new Rgb8(220, 140, 90) },
+                Right = new[] { new Rgb8(10, 10, 20) }
+            };
+
+            filter.Apply(baseline, dtMs: 80, smoothingMs: 260);
+            var afterOneFrame = filter.Apply(spike, dtMs: 80, smoothingMs: 260);
+            Assert.True(afterOneFrame.Left[0].R < 100, $"Expected damped initial rise, got R={afterOneFrame.Left[0].R}");
+
+            EdgeFrame sustained = afterOneFrame;
+            for (int i = 0; i < 20; i++)
+            {
+                sustained = filter.Apply(spike, dtMs: 80, smoothingMs: 260);
+            }
+            Assert.True(sustained.Left[0].R > 205, $"Expected convergence on sustained scene, got R={sustained.Left[0].R}");
+        }
+
+        [Fact]
         public void SamplingStrategies_SupportAsymmetricAndCustomModes()
         {
             var cfg = new SyncConfig
