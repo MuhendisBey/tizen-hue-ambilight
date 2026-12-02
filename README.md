@@ -13,6 +13,7 @@ A production-grade, **zero-cloud Ambilight system** engineered for **Samsung Tiz
 
 > [!NOTE]
 > **Public-Safe GitOps Design:** All documentation, examples, and bootstrap defaults in this repository use **RFC 5737** documentation IPs (`192.0.2.x`) and zero hardcoded secrets. Private LAN topology, SOPS/age-encrypted credentials, and Samsung DUID certificates live in a separate private sibling repository (`tizen-hue-ambilight-ops/`).
+> Image based on AI is just for demonstration.
 
 ---
 
