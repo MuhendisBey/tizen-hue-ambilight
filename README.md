@@ -9,7 +9,7 @@
 A production-grade, **zero-cloud Ambilight system** engineered for **Samsung Tizen 6.5** smart TVs (`Samsung 65QN90B`, ARMv7) — streaming 64×36 edge micro-frames directly from the TV's hardware video plane over **FlatBuffers** to a **Proxmox Docker LXC** (`HyperHDR v22` + `FastAPI`), with **Philips Hue Entertainment API v2** (`DTLS 1.2 / UDP 2100`), **Home Assistant Native WebSocket** control, and **Apple HomeKit / Siri** voice integration.
 
 ![Samsung Tizen 6.5 Hue Sync Ambilight](docs/images/banner.jpg)
-*Zero-cloud bias lighting driven in real time from on-TV hardware capture to Philips Hue Entertainment zones.*
+*AI-generated conceptual render illustrating zero-cloud bias lighting driven in real time from on-TV hardware capture to Philips Hue Entertainment zones.*
 
 > [!NOTE]
 > **Public-Safe GitOps Design:** All documentation, examples, and bootstrap defaults in this repository use **RFC 5737** documentation IPs (`192.0.2.x`) and zero hardcoded secrets. Private LAN topology, SOPS/age-encrypted credentials, and Samsung DUID certificates live in a separate private sibling repository (`tizen-hue-ambilight-ops/`).
